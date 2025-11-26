@@ -35,9 +35,27 @@ Os jogadores iniciam com saldo predefinido e movimentam-se pelo tabuleiro lança
 - Sistema de falência
 - Ranking final por patrimônio
 
-## 🔧 Lógica de Movimentação
+## 🔧 Lógica de Movimentação e Interação
 
-O jogador avança N casas seguindo os ponteiros da lista circular. O sistema detecta passagem pelo início percorrendo o caminho exato e verificando se cruzou o nó inicial, garantindo que o salário seja creditado ao completar uma volta.
+### Movimentação no Tabuleiro
+O jogador avança N casas seguindo os ponteiros da lista circular. Dois dados são lançados (1-6 cada), e a soma determina quantas casas avançar. O sistema percorre N nós seguindo os ponteiros "próximo" até alcançar a nova posição.
+
+### Detecção de Volta Completa
+Durante a movimentação, o sistema percorre o caminho exato e verifica se o jogador cruzou o nó inicial. Se passou pelo início (mas não começou nele), o salário é creditado automaticamente antes de executar a ação da casa de destino.
+
+### Interação com as Casas
+Após mover, o sistema identifica o tipo de casa e executa a ação correspondente via polimorfismo:
+
+**Casa Início:** Marca o ponto de partida. Quando o jogador passa por aqui ao completar uma volta, recebe o salário.
+
+**Casa Imóvel:** 
+- Se disponível: oferece compra ao jogador (verifica saldo suficiente)
+- Se ocupada por outro: cobra aluguel (transação atômica: remove do jogador, adiciona ao proprietário)
+- Se do próprio jogador: nenhuma ação
+
+**Casa Imposto:** Calcula 5% do patrimônio total (saldo + valor dos imóveis) e debita do jogador. Se não tiver saldo suficiente, declara falência.
+
+**Casa Restituição:** Calcula 10% do salário configurado e credita ao jogador como bônus governamental.
 
 ## 💰 Gerenciamento Financeiro
 
@@ -56,6 +74,7 @@ O jogador avança N casas seguindo os ponteiros da lista circular. O sistema det
 - Java JDK 8+
 - Mínimo 2 jogadores e 10 imóveis para iniciar
 
+---
 
 **Observação:** Versão individual - não inclui casas Sorte/Revés e Prisão conforme enunciado.
 
